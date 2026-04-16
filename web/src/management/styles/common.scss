@@ -1,0 +1,61 @@
+// 富文本标题、选项中的预览弹窗的图片宽度
+.el-popover {
+  p {
+    img {
+      max-width: 100%;
+    }
+  }
+}
+.el-message-box__status {
+  font-size: 24px;
+}
+
+.el-button {
+  border-radius: 999px !important;
+  font-weight: 600;
+  transition:
+    transform 0.16s ease,
+    box-shadow 0.16s ease,
+    background-color 0.16s ease,
+    border-color 0.16s ease;
+}
+
+.el-button:hover {
+  transform: translateY(-1px);
+}
+
+.el-button--primary {
+  background: linear-gradient(135deg, #1b4fe4 0%, #1240d2 100%);
+  border-color: #1240d2;
+  box-shadow: 0 14px 26px rgba(18, 64, 210, 0.18);
+}
+
+.el-button--default {
+  border-color: #dce7ff;
+  color: #1240d2;
+  background: #eff4ff;
+}
+
+.el-input__wrapper,
+.el-textarea__inner,
+.el-select__wrapper {
+  border-radius: 16px !important;
+  box-shadow: 0 0 0 1px #d0d5dd inset !important;
+}
+
+.el-input__wrapper.is-focus,
+.el-select__wrapper.is-focused,
+.el-textarea__inner:focus {
+  box-shadow: 0 0 0 1px #1b4fe4 inset, 0 0 0 4px rgba(43, 98, 240, 0.12) !important;
+}
+
+.el-dialog {
+  border-radius: 24px !important;
+  overflow: hidden;
+  box-shadow: 0 28px 64px rgba(17, 26, 44, 0.16) !important;
+}
+
+.el-dialog__header {
+  border-bottom: 1px solid rgba(220, 231, 255, 0.9);
+  padding-bottom: 18px;
+}
