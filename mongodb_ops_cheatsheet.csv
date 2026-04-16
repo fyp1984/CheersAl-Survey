@@ -1,0 +1,114 @@
+模块,场景,命令/操作,说明,注意事项
+服务管理,启动 MongoDB,sudo systemctl start mongod,启动 MongoDB 服务,首次安装后需手动启动
+服务管理,停止 MongoDB,sudo systemctl stop mongod,停止服务,生产环境谨慎
+服务管理,重启 MongoDB,sudo systemctl restart mongod,重启服务,修改配置后必做
+服务管理,查看状态,sudo systemctl status mongod,查看运行状态,排查启动失败首选
+服务管理,开机自启,sudo systemctl enable mongod,设置开机启动,服务器必配
+配置,配置文件路径,/etc/mongod.conf,MongoDB 主配置文件,修改需重启
+配置,数据目录,/var/lib/mongodb,数据库数据存储路径,权限错误会导致无法启动
+配置,日志目录,/var/log/mongodb/mongod.log,运行日志,排错首查
+连接,本地无鉴权连接,mongosh,仅适用于未开启鉴权环境,生产环境不推荐
+连接,认证连接,mongosh -u 用户名 -p --authenticationDatabase admin,使用账号密码登录,开启鉴权后必须
+连接,指定主机端口,mongosh --host 127.0.0.1 --port 27017,连接指定实例,远程连接需放行端口
+数据库,查看数据库,show dbs,列出数据库,需要 listDatabases 权限
+数据库,切换数据库,use mydb,切换数据库（不存在则逻辑创建）,MongoDB 无显式 create database
+数据库,创建数据库（实际方式）,use mydb + insert 数据,首次写入即创建数据库,无数据不会落盘
+数据库,查看当前数据库,db,显示当前所在数据库,-
+数据库,数据库统计,db.stats(),查看数据库容量与对象数,容量评估
+数据库,删除数据库,db.dropDatabase(),删除当前数据库,不可恢复
+集合,查看集合,show collections,查看集合列表,-
+集合,创建集合,db.createCollection("users"),显式创建集合,可定义参数
+集合,删除集合,db.users.drop(),删除集合,不可恢复
+集合,集合统计,db.users.stats(),集合级数据统计,容量与索引评估
+写入,插入单条,db.users.insertOne({name:"Tom"}),插入一条文档,-
+写入,插入多条,"db.users.insertMany([{},{ }])",批量插入,注意批量大小
+写入,写入校验,writeConcern,写入确认机制,生产建议 majority
+查询,查询全部,db.users.find(),返回游标,大量数据需 limit
+查询,分页查询,db.users.find().skip(20).limit(10),分页读取,大偏移性能差
+查询,条件查询,db.users.find({age:{$gt:18}}),条件筛选,注意索引
+查询,排序查询,db.users.find().sort({age:-1}),排序查询,未命中索引会慢
+查询,聚合查询,db.users.aggregate([...]),复杂统计分析,性能需评估
+更新,更新一条,"db.users.updateOne({name:'Tom'},{$set:{age:20}})",更新单条,必须使用 $set
+更新,更新多条,"db.users.updateMany({age:{$lt:18}},{$set:{minor:true}})",批量更新,影响范围需确认
+更新,替换文档,"db.users.replaceOne({name:'Tom'},{name:'Tom',age:30})",整体替换,会丢失旧字段
+删除,删除一条,db.users.deleteOne({name:"Tom"}),删除一条,-
+删除,删除多条,db.users.deleteMany({age:{$lt:10}}),批量删除,不可回滚
+索引,创建索引,db.users.createIndex({name:1}),提升查询性能,写入略受影响
+索引,复合索引,"db.users.createIndex({name:1,age:-1})",多字段查询优化,遵循最左前缀
+索引,查看索引,db.users.getIndexes(),查看现有索引,-
+索引,删除索引,db.users.dropIndex("name_1"),删除索引,可能影响性能
+性能,执行计划,db.users.find({name:'Tom'}).explain('executionStats'),分析查询性能,必看 totalDocsExamined
+事务,事务支持,session.startTransaction(),多文档事务,需副本集
+事务,提交事务,session.commitTransaction(),提交事务,异常需回滚
+副本集,初始化副本集,rs.initiate(),启用副本集,生产强烈建议
+副本集,查看状态,rs.status(),副本集运行状态,-
+副本集,主从信息,rs.isMaster(),查看主节点,-
+权限,查看当前用户,db.runCommand({connectionStatus:1}),确认登录身份,排错关键
+权限,创建管理员,"use admin; db.createUser({user:'admin',pwd:'***',roles:['root']})",创建超级管理员,密码需复杂
+权限,创建业务用户,"db.createUser({user:'app',pwd:'***',roles:[{role:'readWrite',db:'mydb'}]})",最小权限原则,禁止 root
+安全,开启鉴权,mongod.conf -> security.authorization: enabled,开启认证,修改后重启
+安全,限制绑定 IP,bindIp: 127.0.0.1,限制访问来源,公网必须设置
+日志,查看日志,tail -f /var/log/mongodb/mongod.log,实时查看日志,排障必备
+日志,慢查询,system.profile,慢查询分析,需开启 profiling
+备份,数据库备份,mongodump -d mydb -o /backup,逻辑备份,可定时执行
+备份,压缩备份,mongodump --archive --gzip,节省空间,推荐
+恢复,数据库恢复,mongorestore -d mydb /backup/mydb,恢复数据,会覆盖原数据
+网络,查看端口,ss -lntp | grep 27017,确认监听端口,排查连接问题
+排错,启动失败,检查数据目录权限,数据目录无写权限会失败,常见问题
+排错,无法连接,检查 bindIp / 防火墙,端口未开放,云服务器常见
+排错,Unauthorized 错误,使用 mongosh -u -p 登录 或 创建用户,未认证导致,必须登录
+排错,内存占用高,检查索引与聚合,无索引全表扫描,性能瓶颈
+排错,磁盘暴涨,检查 oplog / 日志,副本集常见,需规划
+,,,,
+安装,确认 MongoDB 是否已安装,mongod --version,查看 MongoDB 服务端版本,无输出说明未安装
+安装,确认 mongosh 是否存在,mongosh --version,查看 Shell 版本,Shell 与服务端可独立存在
+安装,查看安装包信息,dpkg -l | grep mongodb,查看已安装 MongoDB 组件,Ubuntu/Debian 系
+安装,重新安装 MongoDB,sudo apt install --reinstall mongodb-org,重装 MongoDB,数据目录不会自动删除
+安装,彻底卸载 MongoDB,sudo apt purge mongodb-org*,完全移除程序包,不会删除数据目录
+安装,删除残留数据,sudo rm -rf /var/lib/mongodb /var/log/mongodb,清理数据与日志,⚠️ 数据不可恢复
+配置,查看配置文件位置,cat /etc/mongod.conf,查看当前配置内容,修改前建议备份
+配置,备份配置文件,sudo cp /etc/mongod.conf /etc/mongod.conf.bak,配置修改前备份,生产必做
+配置,查看监听地址,grep bindIp /etc/mongod.conf,查看 MongoDB 监听 IP,默认仅本地
+配置,修改监听地址,bindIp: 0.0.0.0,允许远程连接,公网环境需配合防火墙
+配置,查看端口配置,grep port /etc/mongod.conf,查看监听端口,默认 27017
+配置,修改端口,port: 27018,修改服务端口,修改后需重启
+配置,查看数据目录,grep dbPath /etc/mongod.conf,查看数据存储路径,路径必须有写权限
+配置,修改数据目录,dbPath: /data/mongodb,自定义数据目录,需提前创建目录
+配置,设置日志路径,path: /var/log/mongodb/mongod.log,日志输出位置,磁盘空间需监控
+配置,开启鉴权,security.authorization: enabled,启用用户认证,生产强烈建议
+配置,关闭鉴权（临时）,security.authorization: disabled,临时排障用,生产禁止长期使用
+配置,修改完成后重启,sudo systemctl restart mongod,使配置生效,必须执行
+验证,验证服务是否启动,systemctl is-active mongod,检查服务状态,应为 active
+验证,验证端口监听,ss -lntp | grep mongod,确认端口监听状态,排查连接问题
+验证,验证数据目录权限,ls -ld /var/lib/mongodb,确认 mongod 用户权限,权限错误会导致启动失败
+验证,查看启动错误日志,journalctl -u mongod -n 50,查看最近启动日志,启动失败必查
+验证,验证鉴权是否生效,mongosh -> show dbs,报 Unauthorized 即鉴权生效,预期行为
+本地优化,限制最大连接数,net.maxIncomingConnections,限制并发连接数,高并发需调优
+本地优化,设置 WiredTiger 缓存,storage.wiredTiger.engineConfig.cacheSizeGB,限制内存使用,避免 OOM
+
+运行监控,查看 MongoDB 服务状态,"systemctl status mongod",查看服务是否存活与重启次数,首选健康检查
+运行监控,查看最近启动日志,"journalctl -u mongod -n 50 --no-pager",查看 systemd 层启动日志,排查启动失败
+运行监控,实时跟踪启动日志,"journalctl -u mongod -f",实时观察 MongoDB 运行状态,重启时使用
+运行监控,查看 mongod 进程,"ps aux | grep mongod",确认进程用户与参数,应为 mongod 用户
+运行监控,查看端口监听,"ss -lntp | grep 27017",确认 MongoDB 是否监听端口,连接异常首查
+运行监控,查看文件句柄,"lsof -p $(pidof mongod) | wc -l",监控打开文件数,接近 LimitNOFILE 需警惕
+日志,查看 MongoDB 日志,"tail -n 100 /var/log/mongodb/mongod.log",查看最近运行日志,排错常用
+日志,实时查看 MongoDB 日志,"tail -f /var/log/mongodb/mongod.log",实时监控数据库行为,生产常用
+日志,搜索错误日志,"grep -i error /var/log/mongodb/mongod.log",快速定位异常,忽略告警级别 INFO
+日志,搜索慢操作,"grep -i slow /var/log/mongodb/mongod.log",辅助慢查询定位,需配合 profiling
+访问监控,查看当前连接数,"mongosh --eval 'db.serverStatus().connections'",查看 active/available 连接数,高并发预警指标
+访问监控,查看客户端来源,"mongosh --eval 'db.currentOp(true)'",查看当前执行操作与来源IP,排查异常访问
+访问监控,查看认证状态,"mongosh --eval 'db.runCommand({connectionStatus:1})'",确认当前登录用户与角色,权限排错
+性能监控,查看实例运行状态,"mongosh --eval 'db.serverStatus()'",MongoDB 全量运行指标,生产常用
+性能监控,查看内存使用,"mongosh --eval 'db.serverStatus().mem'",监控内存常驻与虚拟内存,防 OOM
+性能监控,查看 WiredTiger 缓存,"mongosh --eval 'db.serverStatus().wiredTiger.cache'",缓存命中率与淘汰情况,性能核心指标
+性能监控,查看锁情况,"mongosh --eval 'db.serverStatus().locks'",排查写锁/读锁竞争,高并发分析
+性能监控,查看慢查询配置,"mongosh --eval 'db.getProfilingStatus()'",查看 profiling 是否开启,生产慎用
+性能监控,开启慢查询（临时）,"mongosh --eval 'db.setProfilingLevel(1, {slowms:100})'",记录慢查询,调试后关闭
+性能监控,关闭慢查询,"mongosh --eval 'db.setProfilingLevel(0)'",关闭 profiling,避免性能影响
+磁盘监控,查看数据目录大小,"du -sh /data/mongodb",监控数据增长,磁盘预警
+磁盘监控,查看磁盘剩余,"df -h /data",磁盘容量监控,避免写满
+权限审计,查看数据库用户,"mongosh --eval 'use admin; db.system.users.find()'",审计数据库用户,安全检查
+权限审计,查看当前数据库权限,"mongosh --eval 'db.getUser(\"admin\")'",确认角色授权,最小权限原则
+稳定性,查看重启次数,"systemctl show mongod -p NRestarts",监控异常重启,稳定性指标
+稳定性,查看运行时间,"systemctl show mongod -p ActiveEnterTimestamp",判断是否频繁重启,生产巡检

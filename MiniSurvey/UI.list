@@ -1,0 +1,178 @@
+# 系统 UI 规范文档
+
+**版本信息**: v1.0.0
+**最后更新**: 2025-12-28
+**状态**: 已梳理
+
+---
+
+## 1. 全局规范 (Global Specifications)
+
+### 1.1 排版 (Typography)
+- **字体家族 (Font Family)**
+  - **管理端**: `Pingfang SC`, `'Helvetica Neue'`, `Helvetica`, `STHeiTi`, `sans-serif`
+  - **投放端**: `'-apple-system'`, `BlinkMacSystemFont`, `'Droid Sans'`, `'Droid Sans Fallback'`, `'Helvetica Neue'`, `Helvetica`, `Arial` (优先系统默认字体)
+- **字号基准 (Font Size Base)**
+  - **HTML Root**: `50px` (即 `1rem = 50px`)
+  - **Body Default**: `14px`
+- **行高 (Line Height)**: `1.42857143` (约 20px)
+
+### 1.2 布局 (Layout)
+- **盒模型**: `box-sizing: border-box` (全局应用)
+- **重置策略**: 使用自定义 `reset.scss`，统一不同浏览器的默认样式差异。
+
+---
+
+## 2. 色彩系统 (Color System)
+
+### 2.1 管理端 (Management)
+适用于问卷设计、数据分析等后台管理界面。
+
+#### [主色调]
+- **类型**: 品牌色
+- **颜色属性**:
+  - 主色值: `#ffa600` (HEX) / `rgb(255, 166, 0)`
+  - 悬停色值: `#fbb733`
+  - 深色/激活色值: `#d48d00`
+  - 浅色/背景色值: `#fffcf0` / `#fef6e6`
+- **应用场景**: 按钮、选中状态、关键操作引导。
+
+#### [中性色]
+- **类型**: 文本与背景
+- **颜色属性**:
+  - 常规文本: `#4a4c5b` (`$normal-color`)
+  - 标题文本: `#292a36` (`$title-color-deep`)
+  - 辅助/提示文本: `#92959c` (`$normal-color-light`)
+  - 占位符颜色: `#c8c9cd`
+  - 禁用状态: `#f2f4f7`
+  - 边框颜色: `#e3e4e8`
+  - 页面背景: `#f6f7f9`
+
+#### [功能色]
+- **类型**: 状态反馈
+- **颜色属性**:
+  - 错误/危险: `#ec4e29`
+  - 辅助色(Teal): `#0f8a82`
+
+### 2.2 投放端 (Render/C-Side)
+适用于用户填写问卷的界面。
+
+#### [主色调]
+- **类型**: 品牌色
+- **颜色属性**:
+  - 主色值: `#fa881a` (比管理端略深)
+  - 浅色值: `#fef3e8`
+- **说明**: 投放端色彩更强调视觉冲击力和引导性。
+
+---
+
+## 3. 组件样式 (Component Styles)
+
+### 3.1 按钮 (Buttons)
+
+#### [主要按钮 (Primary Button)]
+- **复用情况**: 基于 Element Plus `<el-button type="primary">` 定制
+- **颜色属性**:
+  - 背景色: `#ffa600` (管理端) / `#fa881a` (投放端)
+  - 文字颜色: `#ffffff`
+  - 边框颜色: 同背景色
+  - 悬停背景: `#fbb733`
+- **交互状态**:
+  - 禁用: 背景色 `#f2f4f7`, 文字颜色 `#c8c9cd`
+
+#### [自定义图标按钮 (.btn)]
+- **类型**: 工具栏/操作栏按钮
+- **尺寸规格**:
+  - 宽度: `50px`
+  - 高度: `100%` (自适应容器)
+- **文字样式**:
+  - 字号: `12px`
+  - 颜色: `#4a4c5b`
+- **图标样式**:
+  - 字号: `20px` (使用 `.iconfont`)
+- **交互状态**:
+  - 悬停: 鼠标样式为手型 (`cursor: pointer`)
+
+### 3.2 表单元素 (Form Elements)
+
+#### [输入框 (Input)]
+- **类型**: 文本输入
+- **颜色属性**:
+  - 背景色: `#fff`
+  - 边框色: `#e3e4e8` (默认) / `#ffa600` (聚焦)
+- **尺寸规格**:
+  - 字号: `100%` (继承父级)
+- **交互状态**:
+  - 聚焦 (Focus): 边框变色，去除默认 outline
+  - 自动填充 (Autofill): 背景强制设为白色 (通过 `box-shadow` 覆盖)
+
+#### [单选/多选框 (Checkbox/Radio)]
+- **类型**: 选择控件
+- **颜色属性**:
+  - 选中背景: `#ffa600`
+  - 选中边框: `#ffa600`
+  - 选中文字: `#6e707c`
+- **交互状态**:
+  - 选中 (Checked): 图标背景变为主色，文字颜色加深。
+
+---
+
+## 4. 图片资源 (Image Assets)
+
+### 4.1 全局图标 (Global Icons)
+- **存储路径**: `web/public/imgs/`
+- **文件格式**: 主要是 `webp` 和 `svg`
+
+#### [Logo]
+- **文件名称**: `mini-logo.webp` / `Logo.webp`
+- **用途**: 导航栏、页脚品牌标识
+
+#### [状态图标]
+- **存储路径**: `web/public/imgs/icons/`
+- **清单**:
+  - `success.webp`: 操作成功
+  - `error.webp`: 操作失败/错误
+  - `list-empty.webp`: 列表为空占位图
+  - `analysis-empty.webp`: 分析数据为空占位图
+  - `unpublished.webp`: 未发布状态
+  - `overtime.webp`: 超时/过期
+
+### 4.2 AI 功能插图
+- **存储路径**: `web/public/imgs/AI/`
+- **清单**:
+  - `Generating.svg`: 生成中动画
+  - `Gradual_Background.webp`: AI 页面渐变背景
+  - `User_Headshot.webp`: 用户头像占位
+
+### 4.3 创建方式图标
+- **存储路径**: `web/public/imgs/CreateMethod/`
+- **清单**:
+  - `blank-icon.webp`: 空白创建
+  - `text-icon.webp`: 文本导入
+  - `excel-icon.webp`: Excel 导入
+  - `ai-icon.webp`: AI 生成
+
+### 4.4 皮肤背景 (Skin Backgrounds)
+- **存储路径**: `web/public/imgs/skin/`
+- **用途**: 问卷投放端的背景主题
+- **数量**: 约 20+ 套预设背景图
+- **格式**: `webp` / `jpg`
+
+---
+
+## 5. 样式继承与复用 (Inheritance & Reuse)
+
+### 5.1 CSS 变量系统
+系统使用了 CSS 自定义属性实现主题切换能力：
+```css
+:root {
+  --primary-color: #ffa600;
+  --primary-background-color: #fff;
+  --opacity: 1;
+}
+```
+
+### 5.2 SCSS 变量继承
+- **入口文件**: `src/management/styles/variable.scss`
+- **注入方式**: 通过 Vite 自动注入到所有组件样式中。
+- **Element Plus 覆盖**: 通过 `element-variables.scss` 使用 `@forward` 语法覆盖第三方库默认变量。
