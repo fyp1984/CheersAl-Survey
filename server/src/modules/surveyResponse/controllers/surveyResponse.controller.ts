@@ -88,7 +88,7 @@ export class SurveyResponseController {
     }
     formValues = this.normalizeData(result);
     this.logger.debug(
-      `createResponse_normalized||keys=${Object.keys(formValues).slice(0,5).join(',')}||type=${typeof formValues}`,
+      `createResponse_normalized||keys=${Object.keys(formValues).slice(0, 5).join(',')}||type=${typeof formValues}`,
     );
     try {
       await this.createResponseProcess({ ...value, data: formValues });
@@ -119,7 +119,7 @@ export class SurveyResponseController {
     );
     formValues = this.normalizeData(data);
     this.logger.debug(
-      `createResponseWithOpen_normalized||keys=${Object.keys(formValues).slice(0,5).join(',')}||type=${typeof formValues}`,
+      `createResponseWithOpen_normalized||keys=${Object.keys(formValues).slice(0, 5).join(',')}||type=${typeof formValues}`,
     );
     try {
       await this.createResponseProcess(

@@ -43,10 +43,13 @@ export class SurveyResponseService {
         : JSON.parse(JSON.stringify(optionTextAndId || {}));
     // 轻量调试日志：类型与关键字段数
     // 使用 Logger 需通过依赖注入，这里使用 console 仅在 DEBUG 环境下输出
-    if (process.env.MINI_SURVEY_DEBUG === '1' || process.env.XIAOJU_SURVEY_DEBUG === '1') {
+    if (
+      process.env.MINI_SURVEY_DEBUG === '1' ||
+      process.env.XIAOJU_SURVEY_DEBUG === '1'
+    ) {
       // eslint-disable-next-line no-console
       console.info(
-        `[DEBUG] createSurveyResponse||pageId=${surveyId}||surveyPath=${surveyPath}||dataType=${typeof safeData}||fieldCount=${Object.keys(safeData||{}).length}`,
+        `[DEBUG] createSurveyResponse||pageId=${surveyId}||surveyPath=${surveyPath}||dataType=${typeof safeData}||fieldCount=${Object.keys(safeData || {}).length}`,
       );
     }
     const newSubmitData = this.surveyResponseRepository.create({

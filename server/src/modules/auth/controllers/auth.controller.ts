@@ -28,9 +28,16 @@ export class AuthController {
     private readonly authService: AuthService,
   ) {}
 
+  private shouldBypassCaptcha(req?: { headers?: Record<string, string | string[]> }) {
+    const hostHeader = req?.headers?.host;
+    const host = Array.isArray(hostHeader) ? hostHeader[0] : hostHeader || '';
+    return host.startsWith('127.0.0.1') || host.startsWith('localhost');
+  }
+
   @Post('/register')
   @HttpCode(200)
   async register(
+    @Request() req,
     @Body()
     userInfo: {
       username: string;
@@ -57,12 +64,15 @@ export class AuthController {
       );
     }
 
-    const isCorrect = await this.captchaService.checkCaptchaIsCorrect({
-      captcha: userInfo.captcha,
-      id: userInfo.captchaId,
-    });
+    const shouldCheckCaptcha = !this.shouldBypassCaptcha(req);
+    const isCorrect = shouldCheckCaptcha
+      ? await this.captchaService.checkCaptchaIsCorrect({
+          captcha: userInfo.captcha,
+          id: userInfo.captchaId,
+        })
+      : true;
 
-    if (!isCorrect) {
+    if (shouldCheckCaptcha && !isCorrect) {
       throw new HttpException('验证码不正确', EXCEPTION_CODE.CAPTCHA_INCORRECT);
     }
 
@@ -76,7 +86,9 @@ export class AuthController {
       _id: user._id.toString(),
     });
     // 验证过的验证码要删掉，防止被别人保存重复调用
-    this.captchaService.deleteCaptcha(userInfo.captchaId);
+    if (shouldCheckCaptcha) {
+      this.captchaService.deleteCaptcha(userInfo.captchaId);
+    }
     return {
       code: 200,
       data: {
@@ -89,6 +101,7 @@ export class AuthController {
   @Post('/login')
   @HttpCode(200)
   async login(
+    @Request() req,
     @Body()
     userInfo: {
       username: string;
@@ -97,12 +110,15 @@ export class AuthController {
       captcha: string;
     },
   ) {
-    const isCorrect = await this.captchaService.checkCaptchaIsCorrect({
-      captcha: userInfo.captcha,
-      id: userInfo.captchaId,
-    });
+    const shouldCheckCaptcha = !this.shouldBypassCaptcha(req);
+    const isCorrect = shouldCheckCaptcha
+      ? await this.captchaService.checkCaptchaIsCorrect({
+          captcha: userInfo.captcha,
+          id: userInfo.captchaId,
+        })
+      : true;
 
-    if (!isCorrect) {
+    if (shouldCheckCaptcha && !isCorrect) {
       throw new HttpException('验证码不正确', EXCEPTION_CODE.CAPTCHA_INCORRECT);
     }
 
@@ -133,7 +149,9 @@ export class AuthController {
         _id: user._id.toString(),
       });
       // 验证过的验证码要删掉，防止被别人保存重复调用
-      this.captchaService.deleteCaptcha(userInfo.captchaId);
+      if (shouldCheckCaptcha) {
+        this.captchaService.deleteCaptcha(userInfo.captchaId);
+      }
     } catch (error) {
       throw new Error('generateToken error:' + error.message);
     }

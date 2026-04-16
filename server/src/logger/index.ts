@@ -66,8 +66,12 @@ export class Logger {
   }
 
   debug(message, options?: { dltag?: string }) {
-    const enabled = process.env.MINI_SURVEY_DEBUG || process.env.XIAOJU_SURVEY_DEBUG;
-    if (enabled && ['1', 'true', 'TRUE', 'on', 'ON'].includes(String(enabled))) {
+    const enabled =
+      process.env.MINI_SURVEY_DEBUG || process.env.XIAOJU_SURVEY_DEBUG;
+    if (
+      enabled &&
+      ['1', 'true', 'TRUE', 'on', 'ON'].includes(String(enabled))
+    ) {
       return this._log(message, { ...options, level: 'info' });
     }
   }

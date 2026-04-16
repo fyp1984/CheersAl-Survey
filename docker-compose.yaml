@@ -9,18 +9,18 @@ services:
       - "8081:8080"
       - "3101:3001"
     environment:
-      MINI_SURVEY_MONGO_URL: ${MINI_SURVEY_MONGO_URL}
-      MINI_SURVEY_MONGO_AUTH_SOURCE: ${MINI_SURVEY_MONGO_AUTH_SOURCE}
-      MONGO_URL: ${MINI_SURVEY_MONGO_URL}
-      MONGODB_URI: ${MINI_SURVEY_MONGO_URL}
-      DATABASE_URL: ${MINI_SURVEY_MONGO_URL}
-      AImodel_API_URL: ${AImodel_API_URL}
-      AImodel_API_KEY: ${AImodel_API_KEY}
-      AImodel_MODEL: ${AImodel_MODEL}
-      WECHAT_APP_ID: ${WECHAT_APP_ID}
-      WECHAT_APP_SECRET: ${WECHAT_APP_SECRET}
-      MINI_SURVEY_JWT_SECRET: ${MINI_SURVEY_JWT_SECRET}
-      MINI_SURVEY_JWT_EXPIRES_IN: ${MINI_SURVEY_JWT_EXPIRES_IN}
+      MINI_SURVEY_MONGO_URL: ${MINI_SURVEY_MONGO_URL:-mongodb://host.docker.internal:27017/mini-survey}
+      MINI_SURVEY_MONGO_AUTH_SOURCE: ${MINI_SURVEY_MONGO_AUTH_SOURCE:-}
+      MONGO_URL: ${MINI_SURVEY_MONGO_URL:-mongodb://host.docker.internal:27017/mini-survey}
+      MONGODB_URI: ${MINI_SURVEY_MONGO_URL:-mongodb://host.docker.internal:27017/mini-survey}
+      DATABASE_URL: ${MINI_SURVEY_MONGO_URL:-mongodb://host.docker.internal:27017/mini-survey}
+      AImodel_API_URL: ${AImodel_API_URL:-}
+      AImodel_API_KEY: ${AImodel_API_KEY:-}
+      AImodel_MODEL: ${AImodel_MODEL:-}
+      WECHAT_APP_ID: ${WECHAT_APP_ID:-}
+      WECHAT_APP_SECRET: ${WECHAT_APP_SECRET:-}
+      MINI_SURVEY_JWT_SECRET: ${MINI_SURVEY_JWT_SECRET:-mini-survey-local-jwt-secret}
+      MINI_SURVEY_JWT_EXPIRES_IN: ${MINI_SURVEY_JWT_EXPIRES_IN:-7d}
       MINI_SURVEY_LOGGER_FILENAME: ${MINI_SURVEY_LOGGER_FILENAME:-/home/FYP/MiniSurvey/logs/app.log}
       NODE_ENV: production
       PORT: 8080 # 强制指定应用监听 8080 端口，与 Dockerfile EXPOSE 及健康检查保持一致

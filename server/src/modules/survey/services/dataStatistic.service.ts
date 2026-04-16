@@ -84,10 +84,13 @@ export class DataStatisticService {
 
     const listBody = surveyResponseList.map((submitedData) => {
       const data = this.normalizeForRead(submitedData.data);
-      if (process.env.MINI_SURVEY_DEBUG === '1' || process.env.XIAOJU_SURVEY_DEBUG === '1') {
+      if (
+        process.env.MINI_SURVEY_DEBUG === '1' ||
+        process.env.XIAOJU_SURVEY_DEBUG === '1'
+      ) {
         // eslint-disable-next-line no-console
         console.info(
-          `[DEBUG] getDataTable_row||pageId=${submitedData.pageId}||dataType=${typeof data}||fieldCount=${Object.keys(data||{}).length}`,
+          `[DEBUG] getDataTable_row||pageId=${submitedData.pageId}||dataType=${typeof data}||fieldCount=${Object.keys(data || {}).length}`,
         );
       }
       const dataKeys = Object.keys(data);
@@ -154,9 +157,14 @@ export class DataStatisticService {
             data[itemKey] = Array.isArray(data[itemKey])
               ? (data[itemKey] as any[]).join('-')
               : String(data[itemKey] ?? '');
-            if (process.env.MINI_SURVEY_DEBUG === '1' || process.env.XIAOJU_SURVEY_DEBUG === '1') {
+            if (
+              process.env.MINI_SURVEY_DEBUG === '1' ||
+              process.env.XIAOJU_SURVEY_DEBUG === '1'
+            ) {
               // eslint-disable-next-line no-console
-              console.error(`[DEBUG] cascader_fallback||field=${itemKey}||error=${(e as any)?.message}`);
+              console.error(
+                `[DEBUG] cascader_fallback||field=${itemKey}||error=${(e as any)?.message}`,
+              );
             }
           }
         }

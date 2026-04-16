@@ -103,30 +103,30 @@ export class MiniprogramService {
 
         // 策略A: 检查 question.scoreConfig
         const scoreConfig = (question as any).scoreConfig;
-        
+
         if (scoreConfig) {
           // 假设 value 是选项 hash
           if (scoreConfig[answer.value]) {
             totalScore += Number(scoreConfig[answer.value]) || 0;
           }
-        } 
+        }
         // 策略B: 检查 options 中的 quota 字段 (有些系统用 quota 存分数) 或 extra 字段
         else if (question.options) {
-           // 如果 answer.value 是数组 (多选)
-           if (Array.isArray(answer.value)) {
-             answer.value.forEach(val => {
-               const opt = question.options.find(o => o.hash === val);
-               if (opt && (opt as any).score) {
-                 totalScore += Number((opt as any).score) || 0;
-               }
-             });
-           } else {
-             // 单选
-             const opt = question.options.find(o => o.hash === answer.value);
-             if (opt && (opt as any).score) {
-               totalScore += Number((opt as any).score) || 0;
-             }
-           }
+          // 如果 answer.value 是数组 (多选)
+          if (Array.isArray(answer.value)) {
+            answer.value.forEach((val) => {
+              const opt = question.options.find((o) => o.hash === val);
+              if (opt && (opt as any).score) {
+                totalScore += Number((opt as any).score) || 0;
+              }
+            });
+          } else {
+            // 单选
+            const opt = question.options.find((o) => o.hash === answer.value);
+            if (opt && (opt as any).score) {
+              totalScore += Number((opt as any).score) || 0;
+            }
+          }
         }
       }
     }

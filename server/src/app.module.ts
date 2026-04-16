@@ -63,9 +63,7 @@ import { MiniprogramModule } from './modules/miniprogram/miniprogram.module';
           configService.get<string>('XIAOJU_SURVEY_MONGO_URL');
         const url = rawUrl ? rawUrl.replace(/^"+|"+$/g, '') : '';
         const authSource =
-          (await configService.get<string>(
-            'MINI_SURVEY_MONGO_AUTH_SOURCE',
-          )) ||
+          (await configService.get<string>('MINI_SURVEY_MONGO_AUTH_SOURCE')) ||
           (await configService.get<string>(
             'XIAOJU_SURVEY_MONGO_AUTH_SOURCE',
           )) ||

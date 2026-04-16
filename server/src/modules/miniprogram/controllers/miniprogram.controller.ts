@@ -24,7 +24,10 @@ export class MiniprogramController {
   @Post('/surveys/:id/submit')
   @ApiOperation({ summary: '提交问卷并计算得分' })
   @ApiParam({ name: 'id', description: '问卷ID' })
-  async submitSurvey(@Param('id') id: string, @Body() submitDto: SubmitSurveyDto) {
+  async submitSurvey(
+    @Param('id') id: string,
+    @Body() submitDto: SubmitSurveyDto,
+  ) {
     return this.miniprogramService.submitSurvey(id, submitDto);
   }
 }

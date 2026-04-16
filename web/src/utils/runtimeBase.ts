@@ -14,3 +14,8 @@ export const buildAppUrl = (path = '') => {
   const root = `${window.location.origin}${basePath}`
   return new URL(cleanPath, root).toString()
 }
+
+export const isLocalRuntime = () => {
+  const { hostname } = window.location
+  return hostname === 'localhost' || hostname === '127.0.0.1'
+}

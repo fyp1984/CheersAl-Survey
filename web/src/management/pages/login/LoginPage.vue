@@ -38,7 +38,7 @@
           ></span>
         </el-form-item>
 
-        <el-form-item label="验证码" prop="captcha">
+        <el-form-item v-if="requireCaptcha" label="验证码" prop="captcha">
           <div class="captcha-wrapper">
             <el-input style="width: 280px" v-model="formData.captcha" size="large"></el-input>
             <div class="captcha-img" @click="refreshCaptcha" v-html="captchaImgData"></div>
@@ -88,7 +88,7 @@ import { getPasswordStrength, login, register, loginByWechat } from '@/managemen
 import { refreshCaptcha as refreshCaptchaApi } from '@/management/api/captcha'
 import { CODE_MAP } from '@/management/api/base'
 import { useUserStore } from '@/management/stores/user'
-import { buildAppUrl } from '@/utils/runtimeBase'
+import { buildAppUrl, isLocalRuntime } from '@/utils/runtimeBase'
 
 const route = useRoute()
 const router = useRouter()
@@ -111,6 +111,8 @@ const formData = reactive<FormData>({
   captcha: '',
   captchaId: ''
 })
+
+const requireCaptcha = !isLocalRuntime()
 
 // 每个滑块不同强度的颜色，索引0对应第一个滑块
 const strengthColor = reactive([
@@ -172,17 +174,21 @@ const rules = {
     }
   ],
   password: [{ required: true, validator: debounce(passwordValidator, 500), trigger: 'change' }],
-  captcha: [
+  captcha: requireCaptcha
+    ? [
     {
       required: true,
       message: '请输入验证码',
       trigger: 'blur'
     }
-  ]
+    ]
+    : []
 }
 
 onMounted(() => {
-  refreshCaptcha()
+  if (requireCaptcha) {
+    refreshCaptcha()
+  }
   handleWechatCallback()
 })
 
